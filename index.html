@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cyber Safety Detective</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Subtle ambient detective background layer -->
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-amber" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-cyan" aria-hidden="true"></div>
+
+  <!-- App Container -->
+  <main class="app">
+
+    <!-- Top Navigation / Sound Toggle (always visible) -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="M21 21l-4.35-4.35"></path>
+            <path d="M8.5 11.5l1.8 1.8 3.4-3.8"></path>
+          </svg>
+        </span>
+        <span class="brand-name">Cyber Safety Detective</span>
+      </div>
+      <div class="topbar-actions">
+        <button id="btn-leaderboard-top" class="icon-btn" type="button" title="High Scores" aria-label="View High Scores">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+            <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+            <path d="M4 22h16"></path>
+            <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path>
+            <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>
+            <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+          </svg>
+          <span class="btn-label-desktop">Scores</span>
+        </button>
+        <button id="btn-sound" class="icon-btn" type="button" title="Toggle Sound" aria-label="Toggle Sound" aria-pressed="true">
+          <svg id="icon-sound-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="icon-sound-off" class="hidden" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- =====================================================
+         SCREEN 1: START / WELCOME SCREEN
+         ===================================================== -->
+    <section id="screen-start" class="screen active" aria-label="Start Screen">
+      <div class="hero-card">
+        <div class="case-badge">CASE FILE #2026 • CYBER DIVISION</div>
+        <h1 class="hero-title">
+          Cyber Safety <span class="text-amber">Detective</span>
+        </h1>
+        <p class="hero-subtitle">
+          Inspect suspicious SMS messages, emails, chats, and websites on a suspect's phone.
+          Decide if each case is a <strong>Scam</strong> or <strong>Safe</strong> — then tap the red flags to collect clues for bonus points!
+        </p>
+
+        <!-- Player Name Form -->
+        <form id="start-form" class="start-form" novalidate>
+          <div class="field-group">
+            <div class="field-header">
+              <label for="player-name">Detective Name</label>
+              <span id="char-counter" class="char-counter">0 / 15</span>
+            </div>
+            <input
+              type="text"
+              id="player-name"
+              name="playerName"
+              placeholder="Enter your name (max 15 chars)"
+              autocomplete="off"
+              aria-describedby="name-error"
+            />
+            <p id="name-error" class="input-error hidden" role="alert"></p>
+          </div>
+
+          <!-- Game Mode Selector -->
+          <div class="field-group">
+            <label>Choose Mode</label>
+            <div class="mode-grid" role="radiogroup" aria-label="Game mode">
+              <button type="button" class="mode-card selected" data-mode="story" role="radio" aria-checked="true">
+                <span class="mode-badge">NEW • HINGLISH</span>
+                <strong>🎬 Cartoon Story Mode</strong>
+                <small>Riya &amp; Kabir chats, tap clues &amp; 3-option quiz</small>
+              </button>
+              <button type="button" class="mode-card" data-mode="classic" role="radio" aria-checked="false">
+                <span class="mode-badge mode-badge-muted">QUICK PLAY</span>
+                <strong>🔍 Classic Detective Mode</strong>
+                <small>Phone screen only — Scam vs Safe verdict</small>
+              </button>
+            </div>
+          </div>
+
+          <!-- Difficulty Selector -->
+          <div class="field-group">
+            <label>Select Difficulty</label>
+            <div class="difficulty-grid" role="radiogroup" aria-label="Difficulty level">
+              <button type="button" class="diff-card selected" data-diff="rookie" role="radio" aria-checked="true">
+                <span class="diff-dot diff-green"></span>
+                <strong>Rookie</strong>
+                <small>45s / case • 1× pts</small>
+              </button>
+              <button type="button" class="diff-card" data-diff="detective" role="radio" aria-checked="false">
+                <span class="diff-dot diff-amber"></span>
+                <strong>Detective</strong>
+                <small>30s / case • 1.25× pts</small>
+              </button>
+              <button type="button" class="diff-card" data-diff="chief" role="radio" aria-checked="false">
+                <span class="diff-dot diff-red"></span>
+                <strong>Chief</strong>
+                <small>20s / case • 1.5× pts</small>
+              </button>
+            </div>
+          </div>
+
+          <!-- Rules Summary Chips -->
+          <div class="rules-strip">
+            <span class="rule-chip">📋 18 Cases (Shuffled)</span>
+            <span class="rule-chip">💰 ₹10,000 Wallet</span>
+            <span class="rule-chip">❤️ 3 Lives</span>
+            <span class="rule-chip">💡 2 Hints</span>
+            <span class="rule-chip">🏆 Certificate</span>
+          </div>
+
+          <button type="submit" id="btn-start" class="btn btn-primary btn-lg">
+            Start Investigation
+            <span aria-hidden="true">→</span>
+          </button>
+        </form>
+
+        <p class="disclaimer">
+          Note: All names, banks, phone numbers, and <code>.demo</code> websites in this game are completely fictional and created for learning cyber safety.
+        </p>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         SCREEN 2: GAMEPLAY SCREEN
+         ===================================================== -->
+    <section id="screen-game" class="screen" aria-label="Investigation Screen">
+
+      <!-- HUD Bar -->
+      <div class="hud hud-5">
+        <div class="hud-item">
+          <span class="hud-label">Case</span>
+          <span id="hud-case" class="hud-value">1 / 18</span>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">Score</span>
+          <span id="hud-score" class="hud-value text-amber">0</span>
+        </div>
+        <div class="hud-item hud-wallet-wrap" id="hud-wallet-wrap">
+          <span class="hud-label">Wallet</span>
+          <span id="hud-wallet" class="hud-value text-safe">₹10,000</span>
+          <span id="wallet-delta" class="wallet-delta hidden" aria-live="polite"></span>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">Lives</span>
+          <span id="hud-lives" class="hud-lives" aria-label="3 lives remaining"></span>
+        </div>
+        <div class="hud-item hud-timer-wrap">
+          <span class="hud-label">Time</span>
+          <span id="hud-timer" class="hud-value">45s</span>
+          <div class="timer-track" aria-hidden="true">
+            <div id="timer-bar" class="timer-bar"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- =====================================================
+           ANIMATED CARTOON VIDEO STAGE (Story Mode)
+           Room background, animated Riya & Kabir (head, blinking
+           eyes, talking mouth, hands), subtitles & video controls
+           ===================================================== -->
+      <div id="story-stage" class="story-stage hidden" aria-label="Animated Cartoon Story Stage">
+        <div class="video-viewport">
+          <!-- Room Background (Pure Inline SVG) -->
+          <svg class="room-bg-svg" viewBox="0 0 960 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <defs>
+              <linearGradient id="wallGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#1b2640"/>
+                <stop offset="100%" stop-color="#121a2d"/>
+              </linearGradient>
+              <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#0b1530"/>
+                <stop offset="65%" stop-color="#1e2d52"/>
+                <stop offset="100%" stop-color="#3b2f56"/>
+              </linearGradient>
+              <radialGradient id="lampGlow" cx="50%" cy="40%" r="55%">
+                <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.34"/>
+                <stop offset="100%" stop-color="#fbbf24" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="deskGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#3f2d21"/>
+                <stop offset="100%" stop-color="#271b14"/>
+              </linearGradient>
+            </defs>
+
+            <!-- Back Wall & Subtle Wallpaper Stripes -->
+            <rect width="960" height="295" fill="url(#wallGrad)"/>
+            <line x1="0" y1="255" x2="960" y2="255" stroke="#2c3a59" stroke-width="4"/>
+
+            <!-- Large Evening Window -->
+            <rect x="315" y="34" width="330" height="175" rx="14" fill="url(#skyGrad)" stroke="#475569" stroke-width="8"/>
+            <!-- Crescent Moon & Stars -->
+            <circle cx="590" cy="72" r="18" fill="#fef3c7" opacity="0.92"/>
+            <circle cx="598" cy="68" r="15" fill="#182442"/>
+            <circle class="twinkle-star" cx="356" cy="62" r="2.2" fill="#fff"/>
+            <circle class="twinkle-star delay-1" cx="410" cy="84" r="1.8" fill="#fde68a"/>
+            <circle class="twinkle-star delay-2" cx="478" cy="56" r="2.4" fill="#fff"/>
+            <circle class="twinkle-star delay-1" cx="534" cy="90" r="1.7" fill="#bae6fd"/>
+            <!-- Distant Fictional Skyline -->
+            <rect x="328" y="148" width="38" height="58" fill="#0f172a"/>
+            <rect x="372" y="128" width="46" height="78" fill="#131e36"/>
+            <rect x="424" y="156" width="34" height="50" fill="#0d1527"/>
+            <rect x="466" y="118" width="52" height="88" fill="#111a30"/>
+            <rect x="526" y="142" width="42" height="64" fill="#0f172a"/>
+            <rect x="576" y="132" width="56" height="74" fill="#15213b"/>
+            <!-- Tiny Warm Building Windows -->
+            <rect x="382" y="140" width="6" height="8" fill="#fbbf24" opacity="0.7"/>
+            <rect x="396" y="154" width="6" height="8" fill="#fbbf24" opacity="0.5"/>
+            <rect x="478" y="132" width="7" height="9" fill="#fde68a" opacity="0.75"/>
+            <rect x="496" y="148" width="7" height="9" fill="#38bdf8" opacity="0.5"/>
+            <rect x="590" y="148" width="7" height="8" fill="#fbbf24" opacity="0.65"/>
+            <!-- Window Cross Frame & Curtains -->
+            <line x1="480" y1="34" x2="480" y2="209" stroke="#334155" stroke-width="5"/>
+            <line x1="315" y1="124" x2="645" y2="124" stroke="#334155" stroke-width="4"/>
+            <path d="M300 28 L345 28 L330 220 L294 220 Z" fill="#1e3a5f" opacity="0.88"/>
+            <path d="M615 28 L660 28 L666 220 L630 220 Z" fill="#1e3a5f" opacity="0.88"/>
+            <!-- Curtain Rod -->
+            <rect x="285" y="22" width="390" height="8" rx="4" fill="#64748b"/>
+
+            <!-- Left Bookshelf & Potted Plant -->
+            <rect x="48" y="72" width="150" height="12" rx="4" fill="#4b3626"/>
+            <rect x="64" y="34" width="16" height="38" rx="2" fill="#0d9488"/>
+            <rect x="83" y="42" width="14" height="30" rx="2" fill="#f59e0b"/>
+            <rect x="100" y="30" width="18" height="42" rx="2" fill="#6366f1"/>
+            <rect x="122" y="44" width="15" height="28" rx="2" fill="#e11d48"/>
+            <!-- Mini plant -->
+            <rect x="156" y="54" width="24" height="18" rx="3" fill="#b45309"/>
+            <path d="M168 54 C156 38 158 26 168 38 C178 26 180 38 168 54 Z" fill="#10b981"/>
+            <!-- Framed Cyber Club Poster -->
+            <rect x="78" y="106" width="84" height="106" rx="6" fill="#0f172a" stroke="#f59e0b" stroke-width="3"/>
+            <circle cx="120" cy="146" r="20" fill="none" stroke="#38bdf8" stroke-width="3"/>
+            <path d="M112 146 L118 152 L130 138" fill="none" stroke="#10b981" stroke-width="3.5" stroke-linecap="round"/>
+            <text x="120" y="186" text-anchor="middle" font-family="Consolas, monospace" font-size="10" font-weight="bold" fill="#fbbf24">STAY SAFE</text>
+
+            <!-- Right Wall Clock & Warm Study Lamp -->
+            <circle cx="804" cy="96" r="32" fill="#0f172a" stroke="#64748b" stroke-width="4"/>
+            <line x1="804" y1="96" x2="804" y2="76" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/>
+            <line x1="804" y1="96" x2="818" y2="104" stroke="#f8fafc" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="804" cy="96" r="3.5" fill="#fbbf24"/>
+
+            <!-- Desk Lamp Glow -->
+            <circle cx="842" cy="212" r="115" fill="url(#lampGlow)"/>
+            <rect x="824" y="256" width="40" height="8" rx="4" fill="#475569"/>
+            <path d="M844 256 L836 206 L822 200" fill="none" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>
+            <path d="M798 206 L844 196 L836 218 L792 222 Z" fill="#f59e0b"/>
+
+            <!-- Foreground Study Desk -->
+            <rect x="0" y="264" width="960" height="96" fill="url(#deskGrad)"/>
+            <rect x="0" y="262" width="960" height="6" fill="#5c4230"/>
+            <!-- Desk Mug -->
+            <rect x="448" y="242" width="24" height="22" rx="4" fill="#38bdf8"/>
+            <path d="M472 248 Q480 248 480 254 Q480 260 472 260" fill="none" stroke="#38bdf8" stroke-width="3"/>
+          </svg>
+
+          <!-- Top Video Status Bar -->
+          <div class="video-topbar">
+            <span id="scene-status-pill" class="scene-status-pill">● PLAYING</span>
+            <span id="voice-status-badge" class="voice-status-badge">💬 Checking Voice...</span>
+          </div>
+
+          <!-- Character Stage Layer -->
+          <div class="story-scene">
+            <!-- Character 1: Riya (Original Animated Anime SVG) -->
+            <div id="char-riya" class="char-card expr-normal look-right" aria-label="Riya">
+              <div class="char-fx-sparkles" aria-hidden="true">✦ ✧</div>
+              <div class="char-fx-shock" aria-hidden="true">⚡</div>
+              <svg class="char-svg" viewBox="0 0 180 200" role="img" aria-label="Riya animated character">
+                <!-- Torso & Arms Group -->
+                <g class="char-body">
+                  <!-- Left Arm (resting) -->
+                  <g class="char-arm char-arm-left">
+                    <path d="M52 138 C34 150 30 176 38 192" fill="none" stroke="#0f766e" stroke-width="20" stroke-linecap="round"/>
+                    <path d="M52 138 C34 150 30 176 38 192" fill="none" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round" opacity="0.22"/>
+                    <circle cx="38" cy="191" r="9.5" fill="#f8d2b0" stroke="#0f172a" stroke-width="2"/>
+                  </g>
+                  <!-- Right Arm (gestures inward while talking!) -->
+                  <g class="char-arm char-arm-right">
+                    <path d="M128 138 C148 148 156 132 158 118" fill="none" stroke="#0d9488" stroke-width="19" stroke-linecap="round"/>
+                    <circle cx="158" cy="115" r="9.5" fill="#f8d2b0" stroke="#0f172a" stroke-width="2"/>
+                    <path d="M154 109 L154 103 M159 108 L161 102 M164 111 L167 106" stroke="#f8d2b0" stroke-width="3.6" stroke-linecap="round"/>
+                  </g>
+                  <!-- Hoodie Body -->
+                  <path d="M40 200 C42 152 60 132 90 132 C120 132 138 152 140 200 Z" fill="#0d9488" stroke="#0f172a" stroke-width="2.8"/>
+                  <path d="M66 134 Q90 158 114 134 L108 200 L72 200 Z" fill="#0f766e"/>
+                  <path d="M78 148 L75 178" stroke="#f8fafc" stroke-width="3" stroke-linecap="round"/>
+                  <path d="M102 148 L105 178" stroke="#f8fafc" stroke-width="3" stroke-linecap="round"/>
+                  <text x="108" y="172" font-size="15" fill="#fbbf24">★</text>
+                  <!-- Neck -->
+                  <rect x="80" y="114" width="20" height="24" rx="8" fill="#f1c29b" stroke="#0f172a" stroke-width="2.2"/>
+                </g>
+
+                <!-- Head Group (pivots softly when talking/nodding!) -->
+                <g class="char-head">
+                  <!-- Ponytail -->
+                  <path d="M122 68 C154 72 158 116 142 144 C132 130 126 112 118 100 Z" fill="#1e1b4b" stroke="#0f172a" stroke-width="2.5"/>
+                  <path d="M128 78 C144 86 146 110 138 130" fill="none" stroke="#4338ca" stroke-width="3" stroke-linecap="round" opacity="0.65"/>
+                  <ellipse cx="122" cy="74" rx="7" ry="10" fill="#f59e0b" stroke="#0f172a" stroke-width="2"/>
+                  <!-- Side hair -->
+                  <path d="M50 82 C46 108 52 130 60 138 L66 122 Z" fill="#1e1b4b" stroke="#0f172a" stroke-width="2"/>
+                  <path d="M130 82 C134 108 128 130 120 138 L114 122 Z" fill="#1e1b4b" stroke="#0f172a" stroke-width="2"/>
+                  <!-- Ears -->
+                  <circle cx="53" cy="92" r="8" fill="#f1c29b" stroke="#0f172a" stroke-width="2.2"/>
+                  <circle cx="127" cy="92" r="8" fill="#f1c29b" stroke="#0f172a" stroke-width="2.2"/>
+                  <!-- Face -->
+                  <path d="M55 82 C55 52 125 52 125 82 C125 112 108 128 90 128 C72 128 55 112 55 82 Z" fill="#f8d2b0" stroke="#0f172a" stroke-width="2.6"/>
+                  <!-- Nose -->
+                  <path d="M89 98 L91 102 L88 103" fill="none" stroke="#c0845e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <!-- Blush -->
+                  <ellipse class="face-blush" cx="68" cy="104" rx="7.5" ry="4.5" fill="#fb7185" opacity="0.4"/>
+                  <ellipse class="face-blush" cx="112" cy="104" rx="7.5" ry="4.5" fill="#fb7185" opacity="0.4"/>
+
+                  <!-- Eyes: Normal (with shifting pupils + blink lids!) -->
+                  <g class="eyes eyes-normal">
+                    <ellipse cx="74" cy="90" rx="8" ry="9.5" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>
+                    <ellipse cx="106" cy="90" rx="8" ry="9.5" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>
+                    <g class="pupils">
+                      <ellipse cx="74" cy="90.5" rx="5.5" ry="6.8" fill="#312e81"/>
+                      <circle cx="72" cy="87" r="2.4" fill="#ffffff"/>
+                      <circle cx="76.5" cy="92.5" r="1.3" fill="#a5f3fc"/>
+                      <ellipse cx="106" cy="90.5" rx="5.5" ry="6.8" fill="#312e81"/>
+                      <circle cx="104" cy="87" r="2.4" fill="#ffffff"/>
+                      <circle cx="108.5" cy="92.5" r="1.3" fill="#a5f3fc"/>
+                    </g>
+                    <!-- Blinking eyelids -->
+                    <rect class="eyelid" x="65" y="79" width="18" height="22" rx="8" fill="#f8d2b0"/>
+                    <rect class="eyelid" x="97" y="79" width="18" height="22" rx="8" fill="#f8d2b0"/>
+                    <path d="M65 84 Q74 79 83 84" fill="none" stroke="#0f172a" stroke-width="2.6" stroke-linecap="round"/>
+                    <path d="M97 84 Q106 79 115 84" fill="none" stroke="#0f172a" stroke-width="2.6" stroke-linecap="round"/>
+                  </g>
+                  <!-- Eyes: Happy -->
+                  <g class="eyes eyes-happy">
+                    <path d="M65 92 Q74 80 83 92" fill="none" stroke="#0f172a" stroke-width="3.6" stroke-linecap="round"/>
+                    <path d="M97 92 Q106 80 115 92" fill="none" stroke="#0f172a" stroke-width="3.6" stroke-linecap="round"/>
+                  </g>
+                  <!-- Eyes: Worried -->
+                  <g class="eyes eyes-worried">
+                    <ellipse cx="74" cy="91" rx="7.8" ry="8.8" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>
+                    <ellipse cx="106" cy="91" rx="7.8" ry="8.8" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>
+                    <g class="pupils">
+                      <ellipse cx="74" cy="91.5" rx="5.2" ry="6" fill="#0f172a"/>
+                      <circle cx="72" cy="88" r="2.2" fill="#fff"/>
+                      <ellipse cx="106" cy="91.5" rx="5.2" ry="6" fill="#0f172a"/>
+                      <circle cx="104" cy="88" r="2.2" fill="#fff"/>
+                    </g>
+                    <rect class="eyelid" x="65" y="81" width="18" height="20" rx="8" fill="#f8d2b0"/>
+                    <rect class="eyelid" x="97" y="81" width="18" height="20" rx="8" fill="#f8d2b0"/>
+                  </g>
+                  <!-- Eyes: Shocked -->
+                  <g class="eyes eyes-shocked">
+                    <ellipse cx="74" cy="90" rx="8.8" ry="10.5" fill="#ffffff" stroke="#0f172a" stroke-width="2.5"/>
+                    <circle cx="74" cy="90" r="2.8" fill="#0f172a"/>
+                    <ellipse cx="106" cy="90" rx="8.8" ry="10.5" fill="#ffffff" stroke="#0f172a" stroke-width="2.5"/>
+                    <circle cx="106" cy="90" r="2.8" fill="#0f172a"/>
+                  </g>
+
+                  <!-- Brows -->
+                  <g class="brows brows-normal">
+                    <path d="M65 76 Q74 72 82 75" fill="none" stroke="#1e1b4b" stroke-width="2.6" stroke-linecap="round"/>
+                    <path d="M98 75 Q106 72 115 76" fill="none" stroke="#1e1b4b" stroke-width="2.6" stroke-linecap="round"/>
+                  </g>
+                  <g class="brows brows-worried">
+                    <path d="M64 78 L81 72" fill="none" stroke="#1e1b4b" stroke-width="2.6" stroke-linecap="round"/>
+                    <path d="M99 72 L116 78" fill="none" stroke="#1e1b4b" stroke-width="2.6" stroke-linecap="round"/>
+                  </g>
+                  <g class="brows brows-shocked">
+                    <path d="M64 71 Q74 64 83 70" fill="none" stroke="#1e1b4b" stroke-width="2.6" stroke-linecap="round"/>
+                    <path d="M97 70 Q106 64 116 71" fill="none" stroke="#1e1b4b" stroke-width="2.6" stroke-linecap="round"/>
+                  </g>
+
+                  <!-- Mouths (static emotions + animated lip-sync talk mouth!) -->
+                  <path class="mouth mouth-normal" d="M82 111 Q90 117 98 111" fill="none" stroke="#7c2d12" stroke-width="2.6" stroke-linecap="round"/>
+                  <path class="mouth mouth-happy" d="M78 108 Q90 126 102 108 Z" fill="#e11d48" stroke="#7c2d12" stroke-width="2.2" stroke-linejoin="round"/>
+                  <path class="mouth mouth-worried" d="M82 115 Q86 111 90 114 Q94 117 98 112" fill="none" stroke="#7c2d12" stroke-width="2.5" stroke-linecap="round"/>
+                  <ellipse class="mouth mouth-shocked" cx="90" cy="113" rx="6.5" ry="8" fill="#9f1239" stroke="#7c2d12" stroke-width="2.2"/>
+                  <ellipse class="mouth mouth-talk" cx="90" cy="113" rx="7.5" ry="5.5" fill="#e11d48" stroke="#7c2d12" stroke-width="2.2"/>
+
+                  <!-- Sweat drop -->
+                  <path class="sweat-drop" d="M120 72 C120 72 114 81 114 85 A6 6 0 0 0 126 85 C126 81 120 72 120 72 Z" fill="#38bdf8" stroke="#0284c7" stroke-width="1.5"/>
+
+                  <!-- Hair Bangs -->
+                  <path d="M50 84 C48 45 72 34 90 34 C112 34 132 46 130 84 L122 70 C114 64 106 73 100 62 C94 72 82 74 76 62 C70 73 58 66 54 79 Z" fill="#1e1b4b" stroke="#0f172a" stroke-width="2.6" stroke-linejoin="round"/>
+                  <path d="M66 48 Q88 40 112 48" fill="none" stroke="#818cf8" stroke-width="3.5" stroke-linecap="round" opacity="0.55"/>
+                  <rect x="59" y="64" width="14" height="5" rx="2.5" transform="rotate(-18 59 64)" fill="#fbbf24" stroke="#0f172a" stroke-width="1.5"/>
+                </g>
+              </svg>
+              <div class="char-nameplate">Riya</div>
+            </div>
+
+            <!-- Center Stage: Active Speech Bubble / Hacker Laugh / Saved Shield -->
+            <div class="story-center">
+              <div id="story-dialogue-box" class="story-dialogue-box">
+                <div id="story-bubble" class="speech-bubble from-left"></div>
+              </div>
+
+              <!-- Cartoon Hacker Laugh Overlay (shown on wrong choice!) -->
+              <div id="hacker-overlay" class="hacker-overlay hidden" role="alert">
+                <div class="hacker-laugh-text">HA HA HA! 😈</div>
+                <svg class="hacker-svg" viewBox="0 0 150 130" aria-label="Cartoon hacker laughing">
+                  <path d="M22 128 C22 72 44 18 75 18 C106 18 128 72 128 128 Z" fill="#18181b" stroke="#ef4444" stroke-width="3"/>
+                  <ellipse cx="75" cy="72" rx="34" ry="38" fill="#09090b"/>
+                  <path d="M48 64 L68 70 L48 74 Z" fill="#ef4444"/>
+                  <path d="M102 64 L82 70 L102 74 Z" fill="#ef4444"/>
+                  <path d="M52 88 Q75 110 98 88 Q75 96 52 88 Z" fill="#f8fafc" stroke="#ef4444" stroke-width="2"/>
+                  <line x1="65" y1="92" x2="65" y2="99" stroke="#18181b" stroke-width="2"/>
+                  <line x1="75" y1="93" x2="75" y2="101" stroke="#18181b" stroke-width="2"/>
+                  <line x1="85" y1="92" x2="85" y2="99" stroke="#18181b" stroke-width="2"/>
+                  <path d="M35 128 L75 104 L115 128 Z" fill="#27272a" stroke="#ef4444" stroke-width="2"/>
+                </svg>
+                <div id="hacker-caption" class="hacker-caption">Paise gaye!</div>
+              </div>
+
+              <!-- Saved Shield Banner (shown on correct choice!) -->
+              <div id="saved-banner" class="saved-banner hidden" role="status">
+                <div class="saved-icon">🛡️</div>
+                <strong id="saved-title">Shabash! Paise Bach Gaye!</strong>
+                <span id="saved-sub">Wallet safe raha!</span>
+              </div>
+            </div>
+
+            <!-- Character 2: Kabir (Original Animated Anime SVG) -->
+            <div id="char-kabir" class="char-card expr-normal look-left" aria-label="Kabir">
+              <div class="char-fx-sparkles" aria-hidden="true">✦ ✧</div>
+              <div class="char-fx-shock" aria-hidden="true">⚡</div>
+              <svg class="char-svg" viewBox="0 0 180 200" role="img" aria-label="Kabir animated character">
+                <!-- Torso & Arms Group -->
+                <g class="char-body">
+                  <!-- Left Arm (gestures inward while talking!) -->
+                  <g class="char-arm char-arm-left">
+                    <path d="M52 138 C32 148 24 132 22 118" fill="none" stroke="#1e293b" stroke-width="19" stroke-linecap="round"/>
+                    <circle cx="22" cy="115" r="9.5" fill="#efc19c" stroke="#0f172a" stroke-width="2"/>
+                    <path d="M16 111 L13 106 M21 108 L19 102 M26 109 L26 103" stroke="#efc19c" stroke-width="3.6" stroke-linecap="round"/>
+                  </g>
+                  <!-- Right Arm (resting) -->
+                  <g class="char-arm char-arm-right">
+                    <path d="M128 138 C146 150 150 176 142 192" fill="none" stroke="#1e293b" stroke-width="20" stroke-linecap="round"/>
+                    <circle cx="142" cy="191" r="9.5" fill="#efc19c" stroke="#0f172a" stroke-width="2"/>
+                  </g>
+                  <!-- Jacket & Vest -->
+                  <path d="M38 200 C40 151 58 131 90 131 C122 131 140 151 142 200 Z" fill="#1e293b" stroke="#0f172a" stroke-width="2.8"/>
+                  <path d="M66 133 L90 156 L114 133 L108 200 L72 200 Z" fill="#d97706" stroke="#0f172a" stroke-width="2"/>
+                  <path d="M82 144 L90 154 L98 144 L94 200 L86 200 Z" fill="#f1f5f9"/>
+                  <!-- Neck -->
+                  <rect x="80" y="114" width="20" height="24" rx="8" fill="#e5b088" stroke="#0f172a" stroke-width="2.2"/>
+                </g>
+
+                <!-- Head Group -->
+                <g class="char-head">
+                  <circle cx="53" cy="92" r="8" fill="#e5b088" stroke="#0f172a" stroke-width="2.2"/>
+                  <circle cx="127" cy="92" r="8" fill="#e5b088" stroke="#0f172a" stroke-width="2.2"/>
+                  <path d="M55 82 C55 52 125 52 125 82 C125 112 108 128 90 128 C72 128 55 112 55 82 Z" fill="#efc19c" stroke="#0f172a" stroke-width="2.6"/>
+                  <path d="M91 98 L89 102 L92 103" fill="none" stroke="#b07652" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <ellipse class="face-blush" cx="67" cy="104" rx="7" ry="4" fill="#fb7185" opacity="0.35"/>
+                  <ellipse class="face-blush" cx="113" cy="104" rx="7" ry="4" fill="#fb7185" opacity="0.35"/>
+
+                  <!-- Eyes: Normal -->
+                  <g class="eyes eyes-normal">
+                    <ellipse cx="74" cy="90" rx="7.6" ry="8.5" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+                    <ellipse cx="106" cy="90" rx="7.6" ry="8.5" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+                    <g class="pupils">
+                      <ellipse cx="74" cy="90" rx="4.8" ry="5.6" fill="#0f172a"/>
+                      <circle cx="72" cy="87.5" r="2" fill="#ffffff"/>
+                      <ellipse cx="106" cy="90" rx="4.8" ry="5.6" fill="#0f172a"/>
+                      <circle cx="104" cy="87.5" r="2" fill="#ffffff"/>
+                    </g>
+                    <rect class="eyelid" x="65" y="80" width="18" height="20" rx="8" fill="#efc19c"/>
+                    <rect class="eyelid" x="97" y="80" width="18" height="20" rx="8" fill="#efc19c"/>
+                  </g>
+                  <!-- Eyes: Happy -->
+                  <g class="eyes eyes-happy">
+                    <path d="M66 92 Q74 81 82 92" fill="none" stroke="#0f172a" stroke-width="3.6" stroke-linecap="round"/>
+                    <path d="M98 92 Q106 81 114 92" fill="none" stroke="#0f172a" stroke-width="3.6" stroke-linecap="round"/>
+                  </g>
+                  <!-- Eyes: Worried -->
+                  <g class="eyes eyes-worried">
+                    <ellipse cx="74" cy="91" rx="7.4" ry="8" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+                    <ellipse cx="106" cy="91" rx="7.4" ry="8" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+                    <g class="pupils">
+                      <ellipse cx="74" cy="91" rx="4.6" ry="5.2" fill="#0f172a"/>
+                      <circle cx="72" cy="88.5" r="1.8" fill="#fff"/>
+                      <ellipse cx="106" cy="91" rx="4.6" ry="5.2" fill="#0f172a"/>
+                      <circle cx="104" cy="88.5" r="1.8" fill="#fff"/>
+                    </g>
+                    <rect class="eyelid" x="65" y="82" width="18" height="19" rx="8" fill="#efc19c"/>
+                    <rect class="eyelid" x="97" y="82" width="18" height="19" rx="8" fill="#efc19c"/>
+                  </g>
+                  <!-- Eyes: Shocked -->
+                  <g class="eyes eyes-shocked">
+                    <ellipse cx="74" cy="90" rx="8.2" ry="10" fill="#ffffff" stroke="#0f172a" stroke-width="2.4"/>
+                    <circle cx="74" cy="90" r="2.6" fill="#0f172a"/>
+                    <ellipse cx="106" cy="90" rx="8.2" ry="10" fill="#ffffff" stroke="#0f172a" stroke-width="2.4"/>
+                    <circle cx="106" cy="90" r="2.6" fill="#0f172a"/>
+                  </g>
+
+                  <!-- Glasses -->
+                  <g class="glasses" fill="rgba(56, 189, 248, 0.12)" stroke="#334155" stroke-width="2.6">
+                    <circle cx="74" cy="90" r="12.5"/>
+                    <circle cx="106" cy="90" r="12.5"/>
+                    <line x1="86.5" y1="90" x2="93.5" y2="90"/>
+                    <line x1="55" y1="87" x2="61.5" y2="89"/>
+                    <line x1="118.5" y1="89" x2="125" y2="87"/>
+                  </g>
+
+                  <!-- Brows -->
+                  <g class="brows brows-normal">
+                    <path d="M64 74 Q74 70 83 73" fill="none" stroke="#292524" stroke-width="2.8" stroke-linecap="round"/>
+                    <path d="M97 73 Q106 70 116 74" fill="none" stroke="#292524" stroke-width="2.8" stroke-linecap="round"/>
+                  </g>
+                  <g class="brows brows-worried">
+                    <path d="M63 76 L82 70" fill="none" stroke="#292524" stroke-width="2.8" stroke-linecap="round"/>
+                    <path d="M98 70 L117 76" fill="none" stroke="#292524" stroke-width="2.8" stroke-linecap="round"/>
+                  </g>
+                  <g class="brows brows-shocked">
+                    <path d="M63 69 Q74 62 83 68" fill="none" stroke="#292524" stroke-width="2.8" stroke-linecap="round"/>
+                    <path d="M97 68 Q106 62 117 69" fill="none" stroke="#292524" stroke-width="2.8" stroke-linecap="round"/>
+                  </g>
+
+                  <!-- Mouths -->
+                  <path class="mouth mouth-normal" d="M81 112 Q90 118 99 112" fill="none" stroke="#7c2d12" stroke-width="2.6" stroke-linecap="round"/>
+                  <path class="mouth mouth-happy" d="M78 108 Q90 126 102 108 Z" fill="#e11d48" stroke="#7c2d12" stroke-width="2.2" stroke-linejoin="round"/>
+                  <path class="mouth mouth-worried" d="M82 116 Q86 111 90 114 Q94 117 98 112" fill="none" stroke="#7c2d12" stroke-width="2.5" stroke-linecap="round"/>
+                  <ellipse class="mouth mouth-shocked" cx="90" cy="113" rx="6.5" ry="8" fill="#9f1239" stroke="#7c2d12" stroke-width="2.2"/>
+                  <ellipse class="mouth mouth-talk" cx="90" cy="113" rx="7.5" ry="5.5" fill="#e11d48" stroke="#7c2d12" stroke-width="2.2"/>
+
+                  <!-- Sweat drop -->
+                  <path class="sweat-drop" d="M59 72 C59 72 53 81 53 85 A6 6 0 0 0 65 85 C65 81 59 72 59 72 Z" fill="#38bdf8" stroke="#0284c7" stroke-width="1.5"/>
+
+                  <!-- Hair -->
+                  <path d="M49 84 C45 58 55 39 76 36 L72 28 L92 35 L106 27 L104 38 C124 41 136 58 131 84 L122 68 C115 59 105 69 96 58 C87 69 74 69 66 59 C60 68 55 74 52 81 Z" fill="#292524" stroke="#0f172a" stroke-width="2.6" stroke-linejoin="round"/>
+                  <path d="M68 48 Q88 42 108 49" fill="none" stroke="#78716c" stroke-width="3" stroke-linecap="round" opacity="0.55"/>
+                </g>
+              </svg>
+              <div class="char-nameplate">Kabir</div>
+            </div>
+          </div>
+
+          <!-- Cinematic Hinglish Subtitle Overlay -->
+          <div id="subtitle-bar" class="subtitle-bar" aria-live="polite">
+            <span id="story-speaker-tag" class="subtitle-speaker">Riya</span>
+            <span id="subtitle-text" class="subtitle-text">Scene loading...</span>
+          </div>
+        </div>
+
+        <!-- Video Player Progress & Controls -->
+        <div class="video-controls-bar">
+          <div class="video-progress-wrap">
+            <div class="video-progress-track">
+              <div id="scene-progress-fill" class="video-progress-fill"></div>
+            </div>
+            <span id="story-step-counter" class="step-counter">0 / 3</span>
+          </div>
+          <div class="video-btns">
+            <button id="btn-scene-play" class="vc-btn" type="button" title="Play / Resume">▶ <span>Play</span></button>
+            <button id="btn-scene-pause" class="vc-btn" type="button" title="Pause">❚❚ <span>Pause</span></button>
+            <button id="btn-scene-replay" class="vc-btn" type="button" title="Replay Scene">↻ <span>Replay</span></button>
+            <button id="btn-scene-mute" class="vc-btn" type="button" title="Mute / Unmute Voice" aria-pressed="false">🔊 <span id="mute-label">Mute</span></button>
+            <button id="btn-scene-skip" class="vc-btn vc-btn-accent" type="button" title="Skip to Phone Check">⏭ <span>Skip</span></button>
+          </div>
+        </div>
+
+        <!-- Clickable Conversation Log (shown after intro scene ends) -->
+        <div id="story-chat-log" class="story-chat-log hidden">
+          <div class="chat-log-head">
+            <span>💬 Conversation Evidence (tap suspicious lines)</span>
+            <span id="story-evidence-count" class="evidence-badge">Evidence: 0</span>
+          </div>
+          <div id="story-chat-lines" class="story-chat-lines"></div>
+        </div>
+      </div>
+
+      <!-- Main Investigation Area: Fake Phone + Side Control Panel -->
+      <div class="game-layout">
+
+        <!-- Fake Phone Column -->
+        <div class="phone-column">
+          <div id="phone-frame" class="phone-frame">
+            <!-- Phone Notch / Speaker -->
+            <div class="phone-notch" aria-hidden="true">
+              <div class="phone-speaker"></div>
+              <div class="phone-cam"></div>
+            </div>
+
+            <!-- Phone Status Bar -->
+            <div class="phone-statusbar">
+              <span id="phone-clock">9:41</span>
+              <span id="phone-channel-pill" class="channel-pill">SMS</span>
+              <span class="phone-status-icons" aria-hidden="true">
+                <span>Tara5G</span>
+                <svg viewBox="0 0 24 14" width="22" height="12" fill="currentColor">
+                  <rect x="0" y="1" width="19" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"></rect>
+                  <rect x="2.5" y="3.5" width="13" height="7" rx="1"></rect>
+                  <rect x="20.5" y="4.5" width="2.5" height="5" rx="1"></rect>
+                </svg>
+              </span>
+            </div>
+
+            <!-- Dynamic Phone Content (SMS / Email / Chat / Website) -->
+            <div id="phone-screen" class="phone-screen">
+              <!-- Populated by script.js -->
+            </div>
+
+            <!-- Phone Toast (for wrong clue tap, hint tip, +bonus popups) -->
+            <div id="phone-toast" class="phone-toast hidden" role="status" aria-live="polite"></div>
+
+            <!-- Phone Home Indicator -->
+            <div class="phone-home-bar" aria-hidden="true"></div>
+          </div>
+        </div>
+
+        <!-- Detective Control & Evidence Panel -->
+        <aside class="control-column">
+          <div class="panel case-info-panel">
+            <div class="case-meta-row">
+              <span id="case-category-tag" class="tag tag-cyan">KYC Check</span>
+              <span id="case-diff-tag" class="tag tag-muted">Rookie</span>
+            </div>
+            <h2 id="prompt-heading" class="panel-heading">Is this Scam or Safe?</h2>
+            <p id="prompt-subtext" class="panel-text">
+              Read the phone screen carefully. Look at the sender, links, tone, and what it asks you to do.
+            </p>
+
+            <!-- Phase 1: Verdict Buttons -->
+            <div id="phase-verdict" class="action-phase">
+              <div class="verdict-buttons">
+                <button id="btn-scam" class="btn btn-scam" type="button">
+                  <span class="verdict-icon" aria-hidden="true">⚠</span>
+                  Scam
+                </button>
+                <button id="btn-safe" class="btn btn-safe" type="button">
+                  <span class="verdict-icon" aria-hidden="true">✓</span>
+                  Safe
+                </button>
+              </div>
+              <p class="shortcut-hint">Tip: You can also press <kbd>S</kbd> for Scam or <kbd>A</kbd> for Safe.</p>
+            </div>
+
+            <!-- Phase 2: Clue Hunt Controls (Classic Mode) -->
+            <div id="phase-clues" class="action-phase hidden">
+              <div class="clue-progress-row">
+                <span>Clues Found</span>
+                <strong id="clue-count" class="text-amber">0 / 3</strong>
+              </div>
+              <div id="clue-slots" class="clue-slots"></div>
+              <p class="clue-tip">Tap the suspicious parts on the phone screen to collect bonus points!</p>
+              <button id="btn-skip-clues" class="btn btn-ghost btn-sm" type="button">
+                Submit Case Explanation →
+              </button>
+            </div>
+
+            <!-- Story Mode Phase: Evidence Tap -> 3-Option Quiz -->
+            <div id="phase-story-evidence" class="action-phase hidden">
+              <div class="clue-progress-row">
+                <span>Evidence Collected</span>
+                <strong id="story-ev-panel-count" class="text-amber">0</strong>
+              </div>
+              <p class="clue-tip">
+                Agar chat ya phone screen mein koi suspicious line dikhe toh usko tap karo (+bonus pts!). Ready ho toh neeche button dabao:
+              </p>
+              <button id="btn-go-quiz" class="btn btn-primary btn-block" type="button">
+                Choose What To Do Next →
+              </button>
+            </div>
+
+            <div id="phase-story-quiz" class="action-phase hidden">
+              <p id="quiz-question" class="quiz-question"></p>
+              <div id="quiz-options" class="quiz-options" role="group" aria-label="Choose the best action"></div>
+            </div>
+
+            <!-- Hint Bar (available in both Verdict and Clue phases) -->
+            <div id="hint-area" class="hint-area">
+              <button id="btn-hint" class="btn btn-hint" type="button">
+                💡 Use Hint (<span id="hints-left">2</span> left)
+              </button>
+              <div id="hint-box" class="hint-box hidden" role="status"></div>
+            </div>
+          </div>
+
+          <!-- Phase 3: Case Explanation Card (shown after verdict/clue hunt) -->
+          <div id="explanation-panel" class="panel explanation-panel hidden" aria-live="polite">
+            <div id="exp-badge" class="exp-badge">Correct!</div>
+            <h3 id="exp-title" class="exp-title">Case Solved</h3>
+            <p id="exp-summary" class="exp-summary"></p>
+            <ul id="exp-points" class="exp-list"></ul>
+            <div id="exp-rule" class="golden-rule"></div>
+            <div class="exp-score-breakdown" id="exp-score-breakdown"></div>
+            <button id="btn-next-case" class="btn btn-primary btn-block" type="button">
+              Next Case →
+            </button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         SCREEN 3: END / REPORT & CERTIFICATE SCREEN
+         ===================================================== -->
+    <section id="screen-end" class="screen" aria-label="Final Report Screen">
+      <div class="end-wrapper">
+        <div class="report-card">
+          <div id="end-status-pill" class="case-badge">CASE CLOSED</div>
+          <h1 id="end-title" class="hero-title">Investigation Complete!</h1>
+          <p id="end-subtitle" class="hero-subtitle"></p>
+
+          <!-- Key Stats Grid -->
+          <div class="stats-grid stats-grid-5">
+            <div class="stat-box">
+              <span class="stat-label">Final Score</span>
+              <strong id="stat-score" class="stat-val text-amber">0</strong>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">Wallet Saved</span>
+              <strong id="stat-wallet" class="stat-val text-safe">₹10,000</strong>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">Detective Rank</span>
+              <strong id="stat-rank" class="stat-val text-cyan">Rookie</strong>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">Accuracy</span>
+              <strong id="stat-accuracy" class="stat-val">0%</strong>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">Clues Found</span>
+              <strong id="stat-clues" class="stat-val">0</strong>
+            </div>
+          </div>
+
+          <!-- Weak Areas Feedback -->
+          <div class="report-section">
+            <h2 class="section-title">🕵️ Areas to Strengthen</h2>
+            <div id="weak-areas-list" class="weak-areas-list"></div>
+          </div>
+
+          <!-- Certificate of Achievement -->
+          <div class="report-section certificate-section">
+            <h2 class="section-title">🏅 Official Detective Certificate</h2>
+            <div id="certificate" class="certificate">
+              <div class="cert-border">
+                <div class="cert-corner tl"></div>
+                <div class="cert-corner tr"></div>
+                <div class="cert-corner bl"></div>
+                <div class="cert-corner br"></div>
+
+                <div class="cert-header">CYBER SAFETY ACADEMY • FICTIONAL DIVISION</div>
+                <div class="cert-heading">Certificate of Cyber Vigilance</div>
+                <p class="cert-text">This proudly certifies that</p>
+                <div id="cert-name" class="cert-name">Detective</div>
+                <p class="cert-text">
+                  completed the <strong>Cyber Safety Detective</strong> investigation on
+                  <span id="cert-diff">Rookie</span> difficulty, earning the rank of
+                </p>
+                <div id="cert-rank" class="cert-rank">Cyber Inspector</div>
+                <div class="cert-footer">
+                  <div class="cert-meta">
+                    <span>Score: <strong id="cert-score">0</strong></span>
+                    <span>Wallet: <strong id="cert-wallet">₹10,000</strong></span>
+                    <span>Cases: <strong id="cert-cases">0 / 18</strong></span>
+                    <span>Date: <strong id="cert-date">--</strong></span>
+                  </div>
+                  <div class="cert-seal" aria-hidden="true">
+                    <span>★</span>
+                    <small>VERIFIED</small>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="cert-actions">
+              <button id="btn-download-cert" class="btn btn-secondary" type="button">
+                ⬇ Download Certificate (PNG)
+              </button>
+              <button id="btn-print-cert" class="btn btn-ghost" type="button">
+                🖨 Print Certificate
+              </button>
+            </div>
+          </div>
+
+          <!-- High Scores -->
+          <div class="report-section">
+            <div class="scores-header">
+              <h2 class="section-title">🏆 Top Detective Scores</h2>
+              <button id="btn-clear-scores-end" class="text-btn" type="button">Clear</button>
+            </div>
+            <div id="end-leaderboard" class="leaderboard"></div>
+          </div>
+
+          <!-- Play Again Actions -->
+          <div class="end-actions">
+            <button id="btn-play-again" class="btn btn-primary btn-lg" type="button">
+              Play Again (Reshuffle Cases)
+            </button>
+            <button id="btn-change-player" class="btn btn-ghost btn-lg" type="button">
+              Change Name / Difficulty
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- High Scores Modal (opened from top bar) -->
+  <div id="scores-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-backdrop" id="modal-backdrop"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modal-title">🏆 High Scores</h2>
+        <button id="btn-close-modal" class="icon-btn" type="button" aria-label="Close">✕</button>
+      </div>
+      <div id="modal-leaderboard" class="leaderboard"></div>
+      <div class="modal-footer">
+        <button id="btn-clear-scores-modal" class="text-btn" type="button">Clear Saved Scores</button>
+        <button id="btn-modal-ok" class="btn btn-primary btn-sm" type="button">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confetti canvas for victory celebrations -->
+  <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <script src="script.js"></script>
+</body>
+</html>
